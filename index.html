@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Majas Julerejse</title>
+<link rel="preload" href="slot.jpg" as="image">
+<style>
+  :root{--red:#b3262e;--cream:#fff7ea;--gold:#e8c35a;--ink:#2a1a14}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#0b0f1a;color:var(--cream);font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+  button{font:inherit;cursor:pointer;border:0}
+  .hide{display:none!important}
+  #stage{position:absolute;overflow:hidden;background:#000}
+  #stage video,#stage img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  /* start */
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:radial-gradient(ellipse at center,rgba(10,14,30,.35),rgba(5,8,18,.85)),url(intro.jpg) center/cover no-repeat,url(poster.jpg) center/cover no-repeat;z-index:5}
+  #intro h1{font-size:clamp(34px,7vw,64px);font-weight:normal;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+  #intro p{margin-top:10px;font-size:clamp(16px,2.6vw,21px);opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.8);max-width:520px}
+  .btn{display:inline-block;margin-top:26px;background:var(--red);color:#fff;padding:15px 34px;border-radius:40px;font-size:20px;box-shadow:0 6px 24px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.25)}
+  .btn.light{background:var(--cream);color:var(--ink)}
+  .hint{font-size:14px!important;opacity:.7!important;margin-top:18px!important}
+  #skip{position:fixed;right:14px;bottom:14px;z-index:4;background:rgba(0,0,0,.45);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px}
+  /* doors */
+  .door{position:absolute;background:transparent;border-radius:4px 4px 2px 2px;outline:none}
+  .door::after{content:"";position:absolute;inset:-3px;border-radius:6px;box-shadow:0 0 0 2px rgba(255,214,120,.0),0 0 18px 6px rgba(255,200,90,.0);transition:box-shadow .4s}
+  .door.avail::after{animation:glow 1.8s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 2px rgba(255,214,120,.95),0 0 22px 8px rgba(255,190,80,.6)}}
+  .door.open{background:linear-gradient(#ffe7a8,#ffc860);box-shadow:inset 0 0 12px rgba(150,80,0,.5)}
+  .door.open span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,2.2vw,26px)}
+  .door.locked span{position:absolute;left:50%;top:-1.4em;transform:translateX(-50%);font-size:clamp(9px,1.3vw,16px);opacity:0;transition:opacity .3s}
+  .door.shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+  #num4{position:absolute;color:#f4efe2;font-weight:bold;font-family:Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none;transform:translate(-50%,0)}
+  #status{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:3;background:rgba(20,12,8,.72);padding:10px 18px;border-radius:24px;font-size:clamp(14px,2.2vw,18px);text-align:center;max-width:92vw;backdrop-filter:blur(6px)}
+  #toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(20,12,8,.85);padding:10px 18px;border-radius:20px;font-size:16px}
+  /* card */
+  #card{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,6,12,.6);backdrop-filter:blur(3px)}
+  .panel{width:min(440px,100%);max-height:92vh;overflow:auto;background:var(--cream);color:var(--ink);border-radius:18px;padding:26px 24px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);border-top:8px solid var(--red);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.7);opacity:0}}
+  .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+  .panel h2{font-size:30px;font-weight:normal;margin:8px 0 10px}
+  .panel p{font-size:17px;line-height:1.45}
+  .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:16px}
+  .day{background:#fff;border:2px solid #e4d6bd;border-radius:12px;padding:10px 6px;color:var(--ink);font-size:15px;line-height:1.25}
+  .day b{display:block;font-size:22px}
+  .day.sel{border-color:var(--red);background:#fdecec}
+  .link{background:none;color:#8a6d55;text-decoration:underline;margin-top:14px;font-size:15px}
+  .done{font-size:44px;margin-bottom:4px}
+  /* test */
+  #test{position:fixed;left:10px;bottom:10px;z-index:10;background:rgba(0,0,0,.8);color:#fff;padding:10px;border-radius:10px;font:13px system-ui;display:flex;flex-direction:column;gap:6px}
+  #test button{background:#333;color:#fff;padding:5px 8px;border-radius:6px;font:13px system-ui}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="vid" src="tur.mp4" poster="poster.jpg" playsinline webkit-playsinline muted preload="auto"></video>
+  <img class="bg hide" id="slot" src="slot.jpg" alt="Herregården med syv låger">
+  <div id="doors" class="hide"></div>
+</div>
+
+<div id="intro">
+  <h1>Kære Maja</h1>
+  <p>Din bil holder klar ude foran huset. Spænd halstørklædet og tag med på en lille julerejse.</p>
+  <button class="btn" id="start">Start rejsen ✨</button>
+  <p class="hint">Bedst med telefonen vendt på langs</p>
+</div>
+
+<button id="skip" class="hide">Spring over ›</button>
+<div id="status" class="hide"></div>
+<div id="toast" class="hide"></div>
+
+<div id="card" class="hide"><div class="panel" id="panel"></div></div>
+
+<div id="test" class="hide">
+  <b>Testmode</b>
+  <label>Falsk tid <input type="datetime-local" id="fake"></label>
+  <button id="t-all">Lås alle op</button>
+  <button id="t-reset">Nulstil alt</button>
+  <button id="t-real">Rigtig tid</button>
+</div>
+
+<script>
+(function(){
+/* ======== RET HER ======== */
+const NOTIFY_EMAIL = "freibindslev@gmail.com";
+const GIFTS = [
+  { name: "Massage",              text: "En time med massage og stearinlys." },
+  { name: "Middag",               text: "En 3-retters middag, lavet af Frei." },
+  { name: "Skovtur",              text: "En tur i skoven med termokaffe og kage." },
+  { name: "Morgenmad på sengen",  text: "Du bliver bare liggende. Morgenmaden kommer til dig." },
+  { name: "Filmaften",            text: "Popcorn, tæppe og din yndlingsfilm." },
+  { name: "Danseaften",           text: "En prøvetime i swing, os to.", surprise: true },
+  { name: "Mysterietur",          text: "Pak varmt tøj. Mere får du ikke at vide.", surprise: true },
+];
+// Hvornår der kommer en ny låge (dansk tid). 7 låger i alt.
+const UNLOCKS = [
+  "2026-12-24T00:00:00+01:00",
+  "2026-12-27T08:00:00+01:00",
+  "2027-01-03T08:00:00+01:00",
+  "2027-01-10T08:00:00+01:00",
+  "2027-01-17T08:00:00+01:00",
+  "2027-01-24T08:00:00+01:00",
+  "2027-01-31T08:00:00+01:00",
+].map(s => new Date(s).getTime());
+/* ========================= */
+
+// Låge-positioner i slutbilledet (1280x720), i procent
+const DOORS = [[398,46],[465,46],[533,47],[612,59],[710,46],[784,48],[858,48]].map(([x,w]) => ({l:x/1280*100, w:w/1280*100}));
+const D_TOP = 383/720*100, D_H = 95/720*100;
+
+const KEY = "majas-julerejse-v2";
+const $ = id => document.getElementById(id);
+let mem = null;
+function load(){ try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return mem || {opened:[], days:{}, all:false, offset:0, seen:false, outbox:[]}; }
+function save(){ mem = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+let state = load(); state.days ||= {}; state.outbox ||= [];
+const now = () => Date.now() + (state.offset||0);
+const unlocked = () => state.all ? 7 : UNLOCKS.filter(t => t <= now()).length;
+const avail = () => Math.max(0, unlocked() - state.opened.length);
+const TEST = /[?&]test=1/.test(location.search);
+
+/* ---- layout: 16:9 stage, zoomed on doors in portrait ---- */
+let phase = "intro";
+function layout(){
+  const vw = innerWidth, vh = innerHeight, st = $("stage");
+  let W, H, L, T;
+  if (phase === "castle" && vh > vw) {           // portrait: zoom in on the doors
+    W = vw / 0.5; H = W * 9/16; L = vw/2 - W*0.51; T = Math.max(0, (vh - H)/2);
+    if (H > vh) T = vh/2 - H*0.6;
+  } else if (phase === "castle") {               // landscape: fill screen
+    W = Math.max(vw, vh*16/9); H = W*9/16; L = (vw-W)/2; T = (vh-H)/2;
+  } else {                                       // video: fit
+    W = Math.min(vw, vh*16/9); H = W*9/16; L = (vw-W)/2; T = (vh-H)/2;
+  }
+  Object.assign(st.style, {width:W+"px", height:H+"px", left:L+"px", top:T+"px"});
+}
+addEventListener("resize", layout); layout();
+
+/* ---- doors ---- */
+const doorEls = DOORS.map((d,i) => {
+  const b = document.createElement("button");
+  b.className = "door"; b.setAttribute("aria-label", "Låge " + (i+1));
+  Object.assign(b.style, {left:d.l+"%", width:d.w+"%", top:D_TOP+"%", height:D_H+"%"});
+  b.innerHTML = "<span></span>";
+  b.addEventListener("click", () => pick(i));
+  $("doors").appendChild(b); return b;
+});
+const n4 = document.createElement("div"); n4.id = "num4"; n4.textContent = "4";
+Object.assign(n4.style, {left:(641/1280*100)+"%", top:(396/720*100)+"%", fontSize:"1.25vw"});
+$("doors").appendChild(n4);
+function sizeNum(){ n4.style.fontSize = ($("stage").offsetWidth*0.0125)+"px"; }
+
+const fmtLong = new Intl.DateTimeFormat("da-DK",{timeZone:"Europe/Copenhagen",weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+const fmtDay = new Intl.DateTimeFormat("da-DK",{timeZone:"Europe/Copenhagen",weekday:"long",day:"numeric",month:"long"});
+const fmtWd = new Intl.DateTimeFormat("da-DK",{timeZone:"Europe/Copenhagen",weekday:"short"});
+const fmtDm = new Intl.DateTimeFormat("da-DK",{timeZone:"Europe/Copenhagen",day:"numeric",month:"short"});
+function cd(ms){ const s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  return (d? d+(d===1?" dag ":" dage "):"") + h+" t "+m+" min"; }
+function statusText(){
+  const n = unlocked(), a = avail();
+  if (state.opened.length >= 7) return "Alle syv låger er åbnet. Glædelig jul, Maja ❤️";
+  if (n === 0) return "Første låge åbner juleaften · om " + cd(UNLOCKS[0]-now());
+  if (a > 0) return a === 1 ? "Vælg én låge ✨" : "Du må vælge " + a + " låger ✨";
+  const nx = UNLOCKS[n]; return nx ? "Næste låge åbner " + fmtLong.format(nx) : "";
+}
+function refresh(){
+  if (phase !== "castle") return;
+  $("status").textContent = statusText();
+  const a = avail();
+  doorEls.forEach((b,i) => {
+    const op = state.opened.includes(i);
+    b.className = "door" + (op ? " open" : a>0 ? " avail" : " locked");
+    b.firstChild.textContent = op ? "🎁" : "";
+  });
+}
+setInterval(refresh, 15000);
+
+let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.remove("hide"); clearTimeout(tt); tt=setTimeout(()=>t.classList.add("hide"),2800); }
+
+/* ---- gift card flow ---- */
+function panel(html){ $("panel").innerHTML = html; $("card").classList.remove("hide"); }
+function closeCard(){ $("card").classList.add("hide"); refresh(); }
+$("card").addEventListener("click", e => { if (e.target.id === "card") closeCard(); });
+
+function pick(i){
+  if (state.opened.includes(i)) return showGift(i, true);
+  if (avail() <= 0){
+    doorEls[i].classList.remove("shake"); void doorEls[i].offsetWidth; doorEls[i].classList.add("shake");
+    return toast(unlocked()===0 ? "Lågerne er låst til juleaften 🔒" : "Låst. Næste låge åbner snart 🔒");
+  }
+  showGift(i, false);
+}
+function showGift(i, already){
+  const g = GIFTS[i], chosen = state.days[i];
+  if (already && chosen){
+    return panel(`<div class="eyebrow">Låge ${i+1}</div><h2>${g.name}</h2><p>${g.text}</p>
+      <p style="margin-top:14px"><b>Din dag: ${fmtDay.format(new Date(chosen))}</b></p>
+      <button class="btn" id="ok">Luk</button>`), $("ok").onclick = closeCard;
+  }
+  panel(`<div class="eyebrow">Låge ${i+1}${g.surprise?" · Overraskelse!":""}</div>
+    <div class="done">🎁</div><h2>${g.name}</h2><p>${g.text}</p>
+    <button class="btn" id="yes">Ja tak!</button><br><button class="link" id="later">Ikke endnu</button>`);
+  $("yes").onclick = () => chooseDay(i);
+  $("later").onclick = closeCard;
+}
+function weekDays(){
+  // de 7 dage efter i dag (dansk tid)
+  const out = [], base = new Date(now());
+  const ymd = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Copenhagen"}).format(base);
+  const start = new Date(ymd + "T12:00:00+01:00");
+  for (let k=1;k<=7;k++){ out.push(new Date(start.getTime() + k*86400000)); }
+  return out;
+}
+function chooseDay(i){
+  const g = GIFTS[i];
+  const days = weekDays();
+  panel(`<div class="eyebrow">${g.name}</div><h2>Hvilken dag passer dig?</h2><p>Vælg en dag i den kommende uge.</p>
+    <div class="days">${days.map((d,k)=>`<button class="day" data-k="${k}">${fmtWd.format(d)}<b>${d.toLocaleDateString("da-DK",{timeZone:"Europe/Copenhagen",day:"numeric"})}.</b>${fmtDm.format(d).replace(/^\d+\.\s*/,"")}</button>`).join("")}</div>
+    <button class="btn hide" id="confirm">Vælg dagen</button><br><button class="link" id="back">Tilbage</button>`);
+  let sel = null;
+  document.querySelectorAll(".day").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".day").forEach(x=>x.classList.remove("sel")); b.classList.add("sel");
+    sel = days[+b.dataset.k]; $("confirm").classList.remove("hide");
+    $("confirm").textContent = "Vælg " + fmtDay.format(sel);
+  });
+  $("back").onclick = () => showGift(i, false);
+  $("confirm").onclick = () => {
+    if (!sel) return;
+    if (!state.opened.includes(i)) state.opened.push(i);
+    state.days[i] = sel.toISOString();
+    state.outbox.push({ door: i+1, gift: g.name, day: fmtDay.format(sel), at: new Date().toLocaleString("da-DK",{timeZone:"Europe/Copenhagen"}), test: !!(state.offset||state.all) });
+    save(); flush();
+    panel(`<div class="done">❤️</div><h2>Det er en aftale!</h2><p>${g.name}<br><b>${fmtDay.format(sel)}</b></p>
+      <p style="margin-top:10px">Frei er sagt til.</p><button class="btn" id="ok">Tilbage til herregården</button>`);
+    $("ok").onclick = closeCard;
+    refresh();
+  };
+}
+/* ---- mail to Frei (FormSubmit) ---- */
+let sending = false;
+async function flush(){
+  if (sending || !state.outbox.length) return; sending = true;
+  while (state.outbox.length){
+    const m = state.outbox[0];
+    try{
+      const r = await fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
+        method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body: JSON.stringify({ _subject: (m.test?"[TEST] ":"") + "Maja har valgt: " + m.gift + " · " + m.day,
+          _template:"table", _captcha:"false", Låge: m.door, Gave: m.gift, Dag: m.day, "Valgt": m.at })
+      });
+      if (!r.ok) throw 0;
+      state.outbox.shift(); save();
+    }catch(e){ break; }
+  }
+  sending = false;
+}
+flush(); addEventListener("online", flush);
+
+/* ---- phases ---- */
+const vid = $("vid");
+function toCastle(){
+  phase = "castle";
+  vid.pause(); vid.classList.add("hide");
+  $("slot").classList.remove("hide"); $("doors").classList.remove("hide");
+  $("skip").classList.add("hide"); $("intro").classList.add("hide"); $("status").classList.remove("hide");
+  state.seen = true; save(); layout(); sizeNum(); refresh();
+}
+addEventListener("resize", sizeNum);
+$("start").onclick = () => {
+  $("intro").classList.add("hide"); phase = "video"; layout();
+  vid.currentTime = 0;
+  const p = vid.play(); if (p && p.catch) p.catch(() => toCastle());
+  setTimeout(() => { if (phase === "video") $("skip").classList.remove("hide"); }, state.seen ? 500 : 6000);
+};
+vid.addEventListener("ended", toCastle);
+vid.addEventListener("error", () => { if (phase === "video") toCastle(); });
+$("skip").onclick = toCastle;
+if (state.seen) { $("start").textContent = "Flyv igen ✨"; $("intro").insertAdjacentHTML("beforeend", '<button class="link" id="direct" style="color:#fff">Gå direkte til herregården</button>'); $("direct").onclick = toCastle; }
+
+/* ---- test mode: add ?test=1 to the address ---- */
+if (TEST){
+  $("test").classList.remove("hide");
+  $("fake").onchange = e => { const t = new Date(e.target.value).getTime(); state.offset = isNaN(t)?0:t-Date.now(); save(); refresh(); toast("Falsk tid sat"); };
+  $("t-all").onclick = () => { state.all = true; save(); refresh(); toast("Alle låst op"); };
+  $("t-real").onclick = () => { state.offset = 0; state.all = false; save(); refresh(); toast("Rigtig tid"); };
+  $("t-reset").onclick = () => { state = {opened:[],days:{},all:false,offset:0,seen:false,outbox:[]}; save(); location.reload(); };
+}
+})();
+</script>
+</body>
+</html>
