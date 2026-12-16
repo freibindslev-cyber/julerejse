@@ -27,6 +27,12 @@
   .keybtn.turn svg{animation:turnkey .75s cubic-bezier(.5,0,.3,1) forwards}
   @keyframes wiggle{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-14deg)}86%{transform:rotate(10deg)}94%{transform:rotate(-4deg)}}
   @keyframes turnkey{0%{transform:rotate(0)}100%{transform:rotate(90deg)}}
+  .heart{display:inline-block;color:#e0313b;animation:beat 1.3s ease-in-out infinite;transform-origin:center}
+  @keyframes beat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(1.05)}45%{transform:scale(1.15)}}
+  #count{margin-top:22px;background:rgba(20,12,8,.55);border:1px solid rgba(243,210,122,.45);border-radius:16px;padding:10px 18px;backdrop-filter:blur(4px)}
+  #count small{display:block;font-size:14px;opacity:.85;letter-spacing:.05em}
+  #count b{display:block;font-size:clamp(24px,6vw,34px);font-weight:normal;font-variant-numeric:tabular-nums;color:#f3d27a;margin-top:2px}
+  #sound{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:7;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:42px;text-align:center}
   .btn.light{background:var(--cream);color:var(--ink)}
   .hint{font-size:14px!important;opacity:.7!important;margin-top:18px!important}
   #skip{position:fixed;right:14px;bottom:14px;z-index:4;background:rgba(0,0,0,.45);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px}
@@ -70,11 +76,14 @@
 
 <div id="intro">
   <img id="maja" src="maja.jpg" alt="Maja">
-  <h1>Kære Maja</h1>
+  <h1>Kære Maja <span class="heart">❤</span></h1>
   <p>Spænd halstørklædet og tag med på en lille julerejse. Er der mon en gave der venter?</p>
+  <div id="count" class="hide"><small id="count-l"></small><b id="count-t"></b></div>
   <button class="keybtn" id="start" aria-label="Start rejsen"><svg viewBox="0 0 100 100" width="62" height="62"><g fill="none" stroke="#f3d27a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="50" r="15"/><path d="M45 50H86M74 50v12M84 50v9"/></g><circle cx="30" cy="50" r="5" fill="#f3d27a"/></svg></button>
 </div>
 
+<audio id="music" src="musik.mp3" loop preload="auto"></audio>
+<button id="sound" class="hide" aria-label="Lyd">🔔</button>
 <button id="skip" class="hide">Spring over ›</button>
 <div id="status" class="hide"></div>
 <div id="toast" class="hide"></div>
@@ -168,7 +177,7 @@ function statusText(){
   const n = unlocked(), a = avail();
   if (state.opened.length >= GIFTS.length) return "Alle fem låger er åbnet. Glædelig jul, Maja ❤️";
   if (n === 0) return "Første låge åbner juleaften · om " + cd(UNLOCKS[0]-now());
-  if (a > 0) return a === 1 ? "Vælg én låge ✨" : "Du må vælge " + a + " låger ✨";
+  if (a > 0) return "Vælg en låge ❤️";
   const nx = UNLOCKS[n]; return nx ? "Næste låge åbner " + fmtLong.format(nx) : "";
 }
 function refresh(){
@@ -264,6 +273,26 @@ async function flush(){
 }
 flush(); addEventListener("online", flush);
 
+/* ---- countdown on start screen ---- */
+function introCount(){
+  const box = $("count");
+  if (!state.opened.length || state.opened.length >= GIFTS.length) return box.classList.add("hide");
+  box.classList.remove("hide");
+  if (avail() > 0){ $("count-l").textContent = "En ny låge venter på dig"; $("count-t").textContent = "❤️"; return; }
+  const nx = UNLOCKS[unlocked()]; if (!nx) return box.classList.add("hide");
+  const s = Math.max(0, Math.floor((nx - now())/1000)), d = Math.floor(s/86400), p = x => String(x).padStart(2,"0");
+  $("count-l").textContent = "Næste låge åbner om";
+  $("count-t").textContent = (d ? d + (d===1?" dag ":" dage ") : "") + p(Math.floor(s%86400/3600)) + ":" + p(Math.floor(s%3600/60)) + ":" + p(s%60);
+}
+introCount(); setInterval(() => { if (phase === "intro") introCount(); }, 1000);
+
+/* ---- music ---- */
+const music = $("music"); music.volume = 0.55;
+let muted = false; try{ muted = localStorage.getItem(KEY+"-mute") === "1"; }catch(e){}
+function setSound(){ $("sound").textContent = muted ? "🔕" : "🔔"; music.muted = muted; }
+$("sound").onclick = () => { muted = !muted; try{ localStorage.setItem(KEY+"-mute", muted?"1":"0"); }catch(e){} setSound(); if (!muted) music.play().catch(()=>{}); };
+setSound();
+
 /* ---- phases ---- */
 const vid = $("vid");
 function toCastle(){
@@ -277,6 +306,7 @@ addEventListener("resize", sizeNum);
 $("start").onclick = () => {
   if (phase !== "intro") return;
   phase = "video"; $("start").classList.add("turn");
+  music.currentTime = 0; music.play().catch(()=>{}); $("sound").classList.remove("hide");
   vid.currentTime = 0;
   const p = vid.play(); if (p && p.catch) p.catch(() => toCastle());
   setTimeout(() => { $("intro").classList.add("hide"); layout(); }, 800);
