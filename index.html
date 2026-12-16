@@ -34,7 +34,7 @@
   .door.locked span{position:absolute;left:50%;top:-1.4em;transform:translateX(-50%);font-size:clamp(9px,1.3vw,16px);opacity:0;transition:opacity .3s}
   .door.shake{animation:shake .45s}
   @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
-  #num4{position:absolute;color:#f4efe2;font-weight:bold;font-family:Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none;transform:translate(-50%,0)}
+  .num{position:absolute;color:#f4efe2;font-weight:bold;font-family:Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none;transform:translate(-50%,0)}
   #status{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:3;background:rgba(20,12,8,.72);padding:10px 18px;border-radius:24px;font-size:clamp(14px,2.2vw,18px);text-align:center;max-width:92vw;backdrop-filter:blur(6px)}
   #toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:rgba(20,12,8,.85);padding:10px 18px;border-radius:20px;font-size:16px}
   /* card */
@@ -58,7 +58,7 @@
 <body>
 <div id="stage">
   <video id="vid" src="tur.mp4" poster="poster.jpg" playsinline webkit-playsinline muted preload="auto"></video>
-  <img class="bg hide" id="slot" src="slot.jpg" alt="Herregården med syv låger">
+  <img class="bg hide" id="slot" src="slot.jpg" alt="Herregården med fem låger">
   <div id="doors" class="hide"></div>
 </div>
 
@@ -88,38 +88,34 @@
 /* ======== RET HER ======== */
 const NOTIFY_EMAIL = "freibindslev@gmail.com";
 const GIFTS = [
-  { name: "Massage",              text: "En time med massage og stearinlys." },
-  { name: "Middag",               text: "En 3-retters middag, lavet af Frei." },
-  { name: "Skovtur",              text: "En tur i skoven med termokaffe og kage." },
-  { name: "Morgenmad på sengen",  text: "Du bliver bare liggende. Morgenmaden kommer til dig." },
-  { name: "Filmaften",            text: "Popcorn, tæppe og din yndlingsfilm." },
-  { name: "Danseaften",           text: "En prøvetime i swing, os to.", surprise: true },
-  { name: "Mysterietur",          text: "Pak varmt tøj. Mere får du ikke at vide.", surprise: true },
+  { name: "Vandretur ved Rødme Svinehaver m. sandwich" },
+  { name: "Massage - 45 minutters full body" },
+  { name: "Film på sofaen m. chokolade" },
+  { name: "3-retters menu, lavet af din mand" },
+  { name: "Morgenmad på sengen" },
 ];
-// Hvornår der kommer en ny låge (dansk tid). 7 låger i alt.
+// Hvornår der kommer en ny låge (dansk tid). 5 låger i alt.
 const UNLOCKS = [
   "2026-12-24T00:00:00+01:00",
   "2026-12-27T08:00:00+01:00",
   "2027-01-03T08:00:00+01:00",
   "2027-01-10T08:00:00+01:00",
   "2027-01-17T08:00:00+01:00",
-  "2027-01-24T08:00:00+01:00",
-  "2027-01-31T08:00:00+01:00",
 ].map(s => new Date(s).getTime());
 /* ========================= */
 
 // Låge-positioner i slutbilledet (1280x720), i procent
-const DOORS = [[398,46],[465,46],[533,47],[612,59],[710,46],[784,48],[858,48]].map(([x,w]) => ({l:x/1280*100, w:w/1280*100}));
+const DOORS = [[465,46],[533,47],[612,59],[710,46],[784,48]].map(([x,w]) => ({l:x/1280*100, w:w/1280*100}));
 const D_TOP = 383/720*100, D_H = 95/720*100;
 
-const KEY = "majas-julerejse-v2";
+const KEY = "majas-julerejse-v3";
 const $ = id => document.getElementById(id);
 let mem = null;
 function load(){ try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s); }catch(e){} return mem || {opened:[], days:{}, all:false, offset:0, seen:false, outbox:[]}; }
 function save(){ mem = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 let state = load(); state.days ||= {}; state.outbox ||= [];
 const now = () => Date.now() + (state.offset||0);
-const unlocked = () => state.all ? 7 : UNLOCKS.filter(t => t <= now()).length;
+const unlocked = () => state.all ? GIFTS.length : UNLOCKS.filter(t => t <= now()).length;
 const avail = () => Math.max(0, unlocked() - state.opened.length);
 const TEST = /[?&]test=1/.test(location.search);
 
@@ -149,10 +145,12 @@ const doorEls = DOORS.map((d,i) => {
   b.addEventListener("click", () => pick(i));
   $("doors").appendChild(b); return b;
 });
-const n4 = document.createElement("div"); n4.id = "num4"; n4.textContent = "4";
-Object.assign(n4.style, {left:(641/1280*100)+"%", top:(396/720*100)+"%", fontSize:"1.25vw"});
-$("doors").appendChild(n4);
-function sizeNum(){ n4.style.fontSize = ($("stage").offsetWidth*0.0125)+"px"; }
+const nums = DOORS.map((d,i) => {
+  const n = document.createElement("div"); n.className = "num"; n.textContent = String(i+1);
+  Object.assign(n.style, {left:(d.l + d.w/2)+"%", top:(396/720*100)+"%"});
+  $("doors").appendChild(n); return n;
+});
+function sizeNum(){ nums.forEach(n => n.style.fontSize = ($("stage").offsetWidth*0.0125)+"px"); }
 
 const fmtLong = new Intl.DateTimeFormat("da-DK",{timeZone:"Europe/Copenhagen",weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
 const fmtDay = new Intl.DateTimeFormat("da-DK",{timeZone:"Europe/Copenhagen",weekday:"long",day:"numeric",month:"long"});
@@ -162,7 +160,7 @@ function cd(ms){ const s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400),
   return (d? d+(d===1?" dag ":" dage "):"") + h+" t "+m+" min"; }
 function statusText(){
   const n = unlocked(), a = avail();
-  if (state.opened.length >= 7) return "Alle syv låger er åbnet. Glædelig jul, Maja ❤️";
+  if (state.opened.length >= GIFTS.length) return "Alle fem låger er åbnet. Glædelig jul, Maja ❤️";
   if (n === 0) return "Første låge åbner juleaften · om " + cd(UNLOCKS[0]-now());
   if (a > 0) return a === 1 ? "Vælg én låge ✨" : "Du må vælge " + a + " låger ✨";
   const nx = UNLOCKS[n]; return nx ? "Næste låge åbner " + fmtLong.format(nx) : "";
@@ -197,12 +195,12 @@ function pick(i){
 function showGift(i, already){
   const g = GIFTS[i], chosen = state.days[i];
   if (already && chosen){
-    return panel(`<div class="eyebrow">Låge ${i+1}</div><h2>${g.name}</h2><p>${g.text}</p>
+    return panel(`<div class="eyebrow">Låge ${i+1}</div><h2>${g.name}</h2>${g.text?`<p>${g.text}</p>`:""}
       <p style="margin-top:14px"><b>Din dag: ${fmtDay.format(new Date(chosen))}</b></p>
       <button class="btn" id="ok">Luk</button>`), $("ok").onclick = closeCard;
   }
   panel(`<div class="eyebrow">Låge ${i+1}${g.surprise?" · Overraskelse!":""}</div>
-    <div class="done">🎁</div><h2>${g.name}</h2><p>${g.text}</p>
+    <div class="done">🎁</div><h2>${g.name}</h2>${g.text?`<p>${g.text}</p>`:""}
     <button class="btn" id="yes">Ja tak!</button><br><button class="link" id="later">Ikke endnu</button>`);
   $("yes").onclick = () => chooseDay(i);
   $("later").onclick = closeCard;
