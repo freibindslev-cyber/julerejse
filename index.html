@@ -22,6 +22,11 @@
   #intro h1{font-size:clamp(34px,7vw,64px);font-weight:normal;letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
   #intro p{margin-top:10px;font-size:clamp(16px,2.6vw,21px);opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.8);max-width:520px}
   .btn{display:inline-block;margin-top:26px;background:var(--red);color:#fff;padding:15px 34px;border-radius:40px;font-size:20px;box-shadow:0 6px 24px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.25)}
+  .keybtn{margin-top:26px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c8343a,#7d1218);border:3px solid rgba(243,210,122,.7);box-shadow:0 6px 28px rgba(0,0,0,.55),0 0 22px rgba(243,210,122,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .keybtn svg{transform-origin:50% 50%;animation:wiggle 2.6s ease-in-out infinite}
+  .keybtn.turn svg{animation:turnkey .75s cubic-bezier(.5,0,.3,1) forwards}
+  @keyframes wiggle{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-14deg)}86%{transform:rotate(10deg)}94%{transform:rotate(-4deg)}}
+  @keyframes turnkey{0%{transform:rotate(0)}100%{transform:rotate(90deg)}}
   .btn.light{background:var(--cream);color:var(--ink)}
   .hint{font-size:14px!important;opacity:.7!important;margin-top:18px!important}
   #skip{position:fixed;right:14px;bottom:14px;z-index:4;background:rgba(0,0,0,.45);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px}
@@ -66,8 +71,8 @@
 <div id="intro">
   <img id="maja" src="maja.jpg" alt="Maja">
   <h1>Kære Maja</h1>
-  <p>Din bil holder klar ude foran huset. Spænd halstørklædet og tag med på en lille julerejse.</p>
-  <button class="btn" id="start">Start rejsen ✨</button>
+  <p>Spænd halstørklædet og tag med på en lille julerejse. Er der mon en gave der venter?</p>
+  <button class="keybtn" id="start" aria-label="Start rejsen"><svg viewBox="0 0 100 100" width="62" height="62"><g fill="none" stroke="#f3d27a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="50" r="15"/><path d="M45 50H86M74 50v12M84 50v9"/></g><circle cx="30" cy="50" r="5" fill="#f3d27a"/></svg></button>
   <p class="hint">Bedst med telefonen vendt på langs</p>
 </div>
 
@@ -271,15 +276,17 @@ function toCastle(){
 }
 addEventListener("resize", sizeNum);
 $("start").onclick = () => {
-  $("intro").classList.add("hide"); phase = "video"; layout();
+  if (phase !== "intro") return;
+  phase = "video"; $("start").classList.add("turn");
   vid.currentTime = 0;
   const p = vid.play(); if (p && p.catch) p.catch(() => toCastle());
+  setTimeout(() => { $("intro").classList.add("hide"); layout(); }, 800);
   setTimeout(() => { if (phase === "video") $("skip").classList.remove("hide"); }, state.seen ? 500 : 6000);
 };
 vid.addEventListener("ended", toCastle);
 vid.addEventListener("error", () => { if (phase === "video") toCastle(); });
 $("skip").onclick = toCastle;
-if (state.seen) { $("start").textContent = "Flyv igen ✨"; $("intro").insertAdjacentHTML("beforeend", '<button class="link" id="direct" style="color:#fff">Gå direkte til herregården</button>'); $("direct").onclick = toCastle; }
+if (state.seen) { $("intro").insertAdjacentHTML("beforeend", '<button class="link" id="direct" style="color:#fff">Gå direkte til herregården</button>'); $("direct").onclick = toCastle; }
 
 /* ---- test mode: add ?test=1 to the address ---- */
 if (TEST){
