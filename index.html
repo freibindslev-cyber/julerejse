@@ -73,7 +73,6 @@
   <h1>Kære Maja</h1>
   <p>Spænd halstørklædet og tag med på en lille julerejse. Er der mon en gave der venter?</p>
   <button class="keybtn" id="start" aria-label="Start rejsen"><svg viewBox="0 0 100 100" width="62" height="62"><g fill="none" stroke="#f3d27a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="50" r="15"/><path d="M45 50H86M74 50v12M84 50v9"/></g><circle cx="30" cy="50" r="5" fill="#f3d27a"/></svg></button>
-  <p class="hint">Bedst med telefonen vendt på langs</p>
 </div>
 
 <button id="skip" class="hide">Spring over ›</button>
@@ -286,7 +285,7 @@ $("start").onclick = () => {
 vid.addEventListener("ended", toCastle);
 vid.addEventListener("error", () => { if (phase === "video") toCastle(); });
 $("skip").onclick = toCastle;
-if (state.seen) { $("intro").insertAdjacentHTML("beforeend", '<button class="link" id="direct" style="color:#fff">Gå direkte til herregården</button>'); $("direct").onclick = toCastle; }
+
 
 /* ---- test mode: add ?test=1 to the address ---- */
 if (TEST){
