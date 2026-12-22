@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Majas Julerejse</title>
-<link rel="preload" href="slot.jpg" as="image">
+<link rel="preload" href="slot.jpg?v=4" as="image">
 <style>
   :root{--red:#b3262e;--cream:#fff7ea;--gold:#e8c35a;--ink:#2a1a14}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -35,6 +35,7 @@
   #sound{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:7;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:42px;text-align:center}
   .btn.light{background:var(--cream);color:var(--ink)}
   .hint{font-size:14px!important;opacity:.7!important;margin-top:18px!important}
+  #again{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:7;background:rgba(0,0,0,.45);color:#fff;padding:9px 15px;border-radius:20px;font-size:14px}
   #skip{position:fixed;right:14px;bottom:14px;z-index:4;background:rgba(0,0,0,.45);color:#fff;padding:8px 14px;border-radius:20px;font-size:14px}
   /* doors */
   .door{position:absolute;background:transparent;border-radius:4px 4px 2px 2px;outline:none}
@@ -69,8 +70,8 @@
 </head>
 <body>
 <div id="stage">
-  <video id="vid" src="tur.mp4" poster="poster.jpg" playsinline webkit-playsinline muted preload="auto"></video>
-  <img class="bg hide" id="slot" src="slot.jpg" alt="Herregården med fem låger">
+  <video id="vid" src="tur.mp4?v=4" poster="poster.jpg" playsinline webkit-playsinline muted preload="auto"></video>
+  <img class="bg hide" id="slot" src="slot.jpg?v=4" alt="Maja foran herregården med fem låger">
   <div id="doors" class="hide"></div>
 </div>
 
@@ -85,6 +86,7 @@
 <audio id="music" src="musik.mp3" loop preload="auto"></audio>
 <button id="sound" class="hide" aria-label="Lyd">🔔</button>
 <button id="skip" class="hide">Spring over ›</button>
+<button id="again" class="hide">↺ Kør turen igen</button>
 <div id="status" class="hide"></div>
 <div id="toast" class="hide"></div>
 
@@ -120,8 +122,8 @@ const UNLOCKS = [
 /* ========================= */
 
 // Låge-positioner i slutbilledet (1280x720), i procent
-const DOORS = [[465,46],[533,47],[612,59],[710,46],[784,48]].map(([x,w]) => ({l:x/1280*100, w:w/1280*100}));
-const D_TOP = 383/720*100, D_H = 95/720*100;
+const DOORS = [[470,60],[660,68],[802,66],[900,70],[1005,66]].map(([x,w]) => ({l:x/1280*100, w:w/1280*100}));
+const D_TOP = 238/720*100, D_H = 117/720*100;
 
 const KEY = "majas-julerejse-v3";
 const $ = id => document.getElementById(id);
@@ -140,8 +142,8 @@ function layout(){
   const vw = innerWidth, vh = innerHeight, st = $("stage");
   let W, H, L, T;
   if (phase === "castle" && vh > vw) {           // portrait: zoom in on the doors
-    W = vw / 0.5; H = W * 9/16; L = vw/2 - W*0.51; T = Math.max(0, (vh - H)/2);
-    if (H > vh) T = vh/2 - H*0.6;
+    W = vw / 0.56; H = W * 9/16; L = vw/2 - W*0.6; T = Math.max(0, (vh - H)/2);
+    if (H > vh) T = vh/2 - H*0.42;
   } else if (phase === "castle") {               // landscape: fill screen
     W = Math.max(vw, vh*16/9); H = W*9/16; L = (vw-W)/2; T = (vh-H)/2;
   } else {                                       // video: fit
@@ -162,7 +164,7 @@ const doorEls = DOORS.map((d,i) => {
 });
 const nums = DOORS.map((d,i) => {
   const n = document.createElement("div"); n.className = "num"; n.textContent = String(i+1);
-  Object.assign(n.style, {left:(d.l + d.w/2)+"%", top:(396/720*100)+"%"});
+  Object.assign(n.style, {left:(d.l + d.w/2)+"%", top:(246/720*100)+"%"});
   $("doors").appendChild(n); return n;
 });
 function sizeNum(){ nums.forEach(n => n.style.fontSize = ($("stage").offsetWidth*0.0125)+"px"); }
@@ -299,7 +301,7 @@ function toCastle(){
   phase = "castle";
   vid.pause(); vid.classList.add("hide");
   $("slot").classList.remove("hide"); $("doors").classList.remove("hide");
-  $("skip").classList.add("hide"); $("intro").classList.add("hide"); $("status").classList.remove("hide");
+  $("skip").classList.add("hide"); $("intro").classList.add("hide"); $("status").classList.remove("hide"); $("again").classList.remove("hide");
   state.seen = true; save(); layout(); sizeNum(); refresh();
 }
 addEventListener("resize", sizeNum);
@@ -315,6 +317,17 @@ $("start").onclick = () => {
 vid.addEventListener("ended", toCastle);
 vid.addEventListener("error", () => { if (phase === "video") toCastle(); });
 $("skip").onclick = toCastle;
+$("again").onclick = () => {
+  if (phase !== "castle") return;
+  phase = "video";
+  $("card").classList.add("hide"); $("slot").classList.add("hide"); $("doors").classList.add("hide");
+  $("status").classList.add("hide"); $("again").classList.add("hide");
+  vid.classList.remove("hide"); layout();
+  music.currentTime = 0; if (!muted) music.play().catch(()=>{});
+  vid.currentTime = 0;
+  const p = vid.play(); if (p && p.catch) p.catch(() => toCastle());
+  setTimeout(() => { if (phase === "video") $("skip").classList.remove("hide"); }, 500);
+};
 
 
 /* ---- test mode: add ?test=1 to the address ---- */
