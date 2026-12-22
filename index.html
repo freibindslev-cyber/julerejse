@@ -223,17 +223,23 @@ function showGift(i, already){
   $("later").onclick = closeCard;
 }
 function weekDays(){
-  // de 7 dage efter i dag (dansk tid)
-  const out = [], base = new Date(now());
-  const ymd = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Copenhagen"}).format(base);
-  const start = new Date(ymd + "T12:00:00+01:00");
-  for (let k=1;k<=7;k++){ out.push(new Date(start.getTime() + k*86400000)); }
+  // Låge nr. s (s = antal åbnede): dagen efter lågens åbningsdag til og med næste låges åbningsdag (søndag).
+  // Juleaften -> 25., 26., 27. Søndag kl. 8 -> mandag til søndag i den følgende uge.
+  const ymdOf = t => new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Copenhagen"}).format(new Date(t));
+  const noon = ymd => new Date(ymd + "T12:00:00+01:00").getTime();
+  const DAY = 86400000, todayN = noon(ymdOf(now()));
+  const s = Math.min(state.opened.length, UNLOCKS.length-1);
+  const first = noon(ymdOf(UNLOCKS[s])) + DAY;
+  const last = UNLOCKS[s+1] ? noon(ymdOf(UNLOCKS[s+1])) : first + 6*DAY;
+  const out = [];
+  for (let t = Math.max(first, todayN); t <= last; t += DAY) out.push(new Date(t));
+  if (!out.length) for (let k=0;k<7;k++) out.push(new Date(todayN + k*DAY));   // nødudgang hvis hun er bagud
   return out;
 }
 function chooseDay(i){
   const g = GIFTS[i];
   const days = weekDays();
-  panel(`<div class="eyebrow">${g.name}</div><h2>Hvilken dag passer dig?</h2><p>Vælg en dag i den kommende uge.</p>
+  panel(`<div class="eyebrow">${g.name}</div><h2>Hvilken dag passer dig?</h2><p>Vælg den dag, der passer dig.</p>
     <div class="days">${days.map((d,k)=>`<button class="day" data-k="${k}">${fmtWd.format(d)}<b>${d.toLocaleDateString("da-DK",{timeZone:"Europe/Copenhagen",day:"numeric"})}.</b>${fmtDm.format(d).replace(/^\d+\.\s*/,"")}</button>`).join("")}</div>
     <button class="btn hide" id="confirm">Vælg dagen</button><br><button class="link" id="back">Tilbage</button>`);
   let sel = null;
