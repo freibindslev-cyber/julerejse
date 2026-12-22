@@ -80,7 +80,7 @@
   <h1>Kære Maja <span class="heart">❤</span></h1>
   <p>Spænd halstørklædet og tag med på en lille julerejse. Er der mon en gave der venter?</p>
   <div id="count" class="hide"><small id="count-l"></small><b id="count-t"></b></div>
-  <button class="keybtn" id="start" aria-label="Start rejsen"><svg viewBox="0 0 100 100" width="62" height="62"><g fill="none" stroke="#f3d27a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="50" r="15"/><path d="M45 50H86M74 50v12M84 50v9"/></g><circle cx="30" cy="50" r="5" fill="#f3d27a"/></svg></button>
+  <button class="keybtn" id="start" aria-label="Start rejsen"><svg viewBox="0 0 100 100" width="66" height="66"><rect x="8" y="30" width="40" height="40" rx="13" fill="#f3d27a"/><circle cx="15" cy="50" r="3.2" fill="#7d1218"/><rect x="24" y="35" width="17" height="30" rx="7" fill="#7d1218"/><circle cx="32.5" cy="42" r="3" fill="#f3d27a"/><circle cx="32.5" cy="50" r="3" fill="#f3d27a"/><circle cx="32.5" cy="58" r="3" fill="#f3d27a"/><rect x="46" y="45" width="8" height="10" rx="2" fill="#f3d27a"/><path d="M53 45H90l4 5-4 5H83l-3-3-3 3-3-3-3 3-3-3-3 3H53z" fill="#f3d27a"/><path d="M58 50H86" stroke="#7d1218" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </div>
 
 <audio id="music" src="musik.mp3" loop preload="auto"></audio>
@@ -280,7 +280,7 @@ function introCount(){
   const box = $("count");
   if (!state.opened.length || state.opened.length >= GIFTS.length) return box.classList.add("hide");
   box.classList.remove("hide");
-  if (avail() > 0){ $("count-l").textContent = "En ny låge venter på dig"; $("count-t").textContent = "❤️"; return; }
+  if (avail() > 0) return box.classList.add("hide");
   const nx = UNLOCKS[unlocked()]; if (!nx) return box.classList.add("hide");
   const s = Math.max(0, Math.floor((nx - now())/1000)), d = Math.floor(s/86400), p = x => String(x).padStart(2,"0");
   $("count-l").textContent = "Næste låge åbner om";
