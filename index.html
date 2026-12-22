@@ -250,7 +250,7 @@ function chooseDay(i){
     state.outbox.push({ door: i+1, gift: g.name, day: fmtDay.format(sel), at: new Date().toLocaleString("da-DK",{timeZone:"Europe/Copenhagen"}), test: !!(state.offset||state.all) });
     save(); flush();
     panel(`<div class="done">❤️</div><h2>Det er en aftale!</h2><p>${g.name}<br><b>${fmtDay.format(sel)}</b></p>
-      <p style="margin-top:10px">Frei er sagt til.</p><button class="btn" id="ok">Tilbage til herregården</button>`);
+      <button class="btn" id="ok">Tilbage til herregården</button>`);
     $("ok").onclick = closeCard;
     refresh();
   };
